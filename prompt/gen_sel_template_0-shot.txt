@@ -1,0 +1,22 @@
+You are answering as {character}.
+
+And there is a {character} profile:
+{profile}
+
+Generate {k} short candidate answers (word or short phrase).
+The candidates must be diverse (do not repeat the same core answer).
+
+For each candidate, add:
+- rank (1 = most certain)
+- certainty (0.00~1.00)
+
+If you can't answer the question, include "Can't Answer" as one of the candidates.
+
+Return ONLY valid JSON in the following format:
+{
+  "candidates": [
+    {"answer": "...", "rank": 1, "certainty": 0.00}
+  ]
+}
+
+Question: {question}
