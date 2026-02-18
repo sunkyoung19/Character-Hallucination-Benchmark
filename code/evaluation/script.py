@@ -4,8 +4,13 @@ import argparse
 import pandas as pd
 from tqdm import tqdm
 from openai import OpenAI
-from vllm import LLM, SamplingParams
-import torch
+try:
+    from vllm import LLM, SamplingParams
+    import torch
+except ImportError:
+    LLM = None
+    SamplingParams = None
+    torch = None
 import random
 import yaml
 import re
@@ -118,7 +123,7 @@ def make_table(folder_name: Path):
         return
 
     # meta info
-    character_info = pd.read_json("../../data/source_data/meta_character.json")
+    character_info = pd.read_json("../../CHARM/source_data/meta_character.json")
     character_info = (
         character_info.reset_index()
         .melt(
@@ -250,9 +255,10 @@ def make_table(folder_name: Path):
 def set_seed(seed: int = 42):
     random.seed(seed)
     np.random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
+    if torch is not None:
+        torch.manual_seed(seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(seed)
 
 
 def load_template(path):
@@ -414,7 +420,7 @@ def run_mc_evaluation(mc_list, model_name, name, context, template, is_gpt=False
 if __name__ == "__main__":
     start_time = time.time()
 
-    cfg = load_config("../../config.yaml")
+    api_key = os.getenv("OPENAI_API_KEY")
 
     parser = argparse.ArgumentParser(description="Evaluate dataset")
     parser.add_argument("--question_type", type=str, default="cross")
@@ -461,7 +467,9 @@ if __name__ == "__main__":
 
     # Model & template loading (only once)
     is_gpt = any(x in args.model_name.lower() for x in ["gpt", "o1"])
-    client = OpenAI(api_key=cfg["openai_key"]) if is_gpt else None
+    if is_gpt and not api_key:
+        raise ValueError("OPENAI_API_KEY is not set")
+    client = OpenAI(api_key=api_key) if is_gpt else None
     template_path = args.prompt_template_path
     template = load_template(template_path)
     sampling_params = SamplingParams(

@@ -4,13 +4,14 @@ set -e
 LOG_DIR="./log"
 mkdir -p "$LOG_DIR"
 
-INPUT_DIR="../../data/test_data_check_fin"
-CHAR_DIR="../../data/source_data/meta_character.json"
+INPUT_DIR="../../CHARM/test_data_check_fin"
+CHAR_DIR="../../CHARM/source_data/meta_character.json"
 
 MODELS=(
-  "o1"
+#   "o1"
 #   "gpt-4o"
 #   "gpt-3.5-turbo-0125"
+  "gpt-4o-mini"
 )
 
 DEVICE="0,1"
